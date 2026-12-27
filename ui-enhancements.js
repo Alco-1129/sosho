@@ -429,7 +429,7 @@
   // The runtime-configurable package is committed as a public repository
   // asset so the download remains available even while the release workflow
   // is being repaired. This verified package is for right trackball / left trackpad.
-  var firmwareZipUrl = 'https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-idle30-r-trackball-l-trackpad-20261121.zip';
+  var firmwareZipUrl = 'https://raw.githubusercontent.com/robo1129-ops/sosho-firmware/main/downloads/sosho-keycodes-r-trackball-l-trackpad-20261227.zip';
   if (firmwareRepoLink) {
     firmwareRepoLink.href = firmwareZipUrl;
     firmwareRepoLink.textContent = 'カスタムファームウェアZIPを直接ダウンロード';
@@ -1210,7 +1210,7 @@
     /* paletteGroups is scoped to the inline editor bootstrap.  Reading that
      * private variable here raised a ReferenceError and stopped the Studio
      * shell before it could install its layout. */
-    var shellFunctionActions = ['Ctrl', 'Shift', 'Alt', 'GUI', 'MO 0', 'MO 1', 'MO 2', 'MO 3', 'TO 0', 'TO 1', 'TO 2', 'TO 3', 'TG 0', 'TG 1', 'TG 2', 'TG 3', 'TT 0', 'TT 1', 'TT 2', 'TT 3', 'OSL 0', 'OSL 1', 'OSL 2', 'OSL 3', 'Tap Dance'];
+    var shellFunctionActions = ['Ctrl', 'Shift', 'Alt', 'GUI', 'MO 0', 'MO 1', 'MO 2', 'MO 3', 'TO 0', 'TO 1', 'TO 2', 'TO 3', 'TG 0', 'TG 1', 'TG 2', 'TG 3', 'TT 0', 'TT 1', 'TT 2', 'TT 3', 'OSL 0', 'OSL 1', 'OSL 2', 'OSL 3'];
     var shellDeviceActions = ['CPI −', 'CPI ＋', 'Trackpad −', 'Trackpad ＋', 'Scroll −', 'Scroll ＋', '押している間だけスクロール', 'スクロール切替', 'BT0', 'BT1', 'BT2', 'BT3', 'BT4', 'BT CLR', 'BT CLR ALL', 'Mouse Left', 'Mouse Right', 'Mouse Middle', 'Mouse Back', 'Mouse Forward', 'Wheel Up', 'Wheel Down', 'Wheel Left', 'Wheel Right'];
 
     /* Keep one action palette.  The first implementation left the legacy
@@ -1225,7 +1225,7 @@
     shellFunctionActions.forEach(function (name) { appendActionChip(functionsPalette, name, name, 'function-chip'); });
 
     var layerPalette = additions.querySelector('[data-layer-palette]');
-    [['TO(0)', 'TO 0'], ['TO(1)', 'TO 1'], ['TO(2)', 'TO 2'], ['TO(3)', 'TO 3'], ['TG(0)', 'TG 0'], ['TG(1)', 'TG 1'], ['TG(2)', 'TG 2'], ['TG(3)', 'TG 3'], ['TT(0)', 'TT 0'], ['TT(1)', 'TT 1'], ['TT(2)', 'TT 2'], ['TT(3)', 'TT 3'], ['MO(0)', 'MO 0'], ['MO(1)', 'MO 1'], ['MO(2)', 'MO 2'], ['MO(3)', 'MO 3'], ['OSL(0)', 'OSL 0'], ['OSL(1)', 'OSL 1'], ['DF(0)', 'DF 0'], ['DF(1)', 'DF 1'], ['DF(2)', 'DF 2'], ['DF(3)', 'DF 3']].forEach(function (entry) { appendActionChip(layerPalette, entry[0], entry[1]); });
+    [['TO(0)', 'TO 0'], ['TO(1)', 'TO 1'], ['TO(2)', 'TO 2'], ['TO(3)', 'TO 3'], ['TG(0)', 'TG 0'], ['TG(1)', 'TG 1'], ['TG(2)', 'TG 2'], ['TG(3)', 'TG 3'], ['TT(0)', 'TT 0'], ['TT(1)', 'TT 1'], ['TT(2)', 'TT 2'], ['TT(3)', 'TT 3'], ['MO(0)', 'MO 0'], ['MO(1)', 'MO 1'], ['MO(2)', 'MO 2'], ['MO(3)', 'MO 3'], ['OSL(0)', 'OSL 0'], ['OSL(1)', 'OSL 1']].forEach(function (entry) { appendActionChip(layerPalette, entry[0], entry[1]); });
 
     var specialPalette = additions.querySelector('[data-special-palette]');
     [['押下中スクロール', 'SCROLL_HOLD'], ['スクロール切替', 'SCROLL_TOGGLE'], ['CPI −', 'CPI_DOWN'], ['CPI ＋', 'CPI_UP'], ['パッド倍率 −', 'TP_SCALE_DOWN'], ['パッド倍率 ＋', 'TP_SCALE_UP'], ['スクロール量 −', 'SCROLL_DOWN'], ['スクロール量 ＋', 'SCROLL_UP'], ['RESET', 'RESET'], ['BOOTLOADER', 'BOOTLOADER'], ['CapsLock', 'CAPSLOCK'], ['PrintScreen', 'PSCRN']].forEach(function (entry) { appendActionChip(specialPalette, entry[0], entry[1], 'special-chip'); });

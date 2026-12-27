@@ -104,7 +104,7 @@ if (diagnostics.parse('NOT_A_MODIFIER+S').valid) throw new Error('unknown modifi
 if (!/function keyboardUsageForHoldLabel\(value\)[\s\S]*parseModifiedLabel\(rawLabel\)/.test(source) || !/function keyboardUsageForLabel\(value\)\s*\{\s*return keyboardUsageForHoldLabel\(value\);/.test(source)) {
   throw new Error('normal and hold-tap resolution do not share modifier parsing');
 }
-if (!/return code === undefined \? null : \(\(modified\.valid \? modified\.mask : 0\) << 24\)/.test(source)) {
+if (!/return code === undefined \? null : \(\(\(modified\.valid \? modified\.mask : 0\) << 24\)/.test(source)) {
   throw new Error('resolveBinding does not pack modifier bits');
 }
 if (!/function japaneseHalfFullwidthCode\(value\)/.test(source)) {

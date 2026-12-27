@@ -119,7 +119,7 @@
   };
   var modifierAliases = {
     CTRL: 'LCTRL', LCTRL: 'LCTRL', RCTRL: 'RCTRL', SHIFT: 'LSHIFT', LSHIFT: 'LSHIFT', LSHFT: 'LSHIFT',
-    RSHIFT: 'RSHIFT', RSHFT: 'RSHIFT', ALT: 'LALT', LALT: 'LALT', RALT: 'RALT',
+    RSHIFT: 'RSHIFT', RSHFT: 'RSHIFT', RIGHTCTRL: 'RCTRL', RIGHTSHIFT: 'RSHIFT', RIGHTALT: 'RALT', RIGHTGUI: 'RGUI', ALT: 'LALT', LALT: 'LALT', RALT: 'RALT',
     GUI: 'LGUI', WIN: 'LGUI', WINDOWS: 'LGUI', LGUI: 'LGUI', RGUI: 'RGUI'
   };
   var modifierLabels = {
@@ -127,10 +127,10 @@
     RCTRL: 'Right Ctrl', RSHIFT: 'Right Shift', RALT: 'Right Alt', RGUI: 'Right GUI'
   };
   function canonicalModifier(value) {
-    return modifierAliases[String(value || '').trim().toUpperCase()] || '';
+    return modifierAliases[String(value || '').replace(/\s+/g, '').toUpperCase()] || '';
   }
   function parseModifiedLabel(value) {
-    var parts = String(value || '').trim().split('+');
+    var parts = String(value || '').trim().replace(/\+\+$/, '+PLUS').split('+');
     if (parts.length < 2) return { base: String(value || '').trim(), modifiers: [], mask: 0, valid: false };
     var modifiers = [], mask = 0;
     for (var i = 0; i < parts.length - 1; i++) {
@@ -374,13 +374,15 @@
       INTERNATIONAL3: 0x89, INT3: 0x89, INTERNATIONAL4: 0x8a, INT4: 0x8a,
       INTERNATIONAL5: 0x8b, INT5: 0x8b, LANG1: 0x90, LANG2: 0x91,
       LANG3: 0x92, LANG4: 0x93, LANG6: 0x95, LANG7: 0x96, LANG8: 0x97, LANG9: 0x98,
-      KANA: 0x88,
+      KANA: 0x88, 'かな': 0x90, '英数': 0x91, 'カタカナ': 0x92, 'ひらがな': 0x93,
+      'カナ/かな': 0x88, 'カナかな': 0x88, '変換': 0x8a, '無変換': 0x8b, '円記号': 0x89, '￥': 0x89, 'ろ': 0x87,
       RIGHT: 0x4f, LEFT: 0x50, DOWN: 0x51, UP: 0x52,
       '→': 0x4f, '←': 0x50, '↓': 0x51, '↑': 0x52,
       ARROWRIGHT: 0x4f, ARROWLEFT: 0x50, ARROWDOWN: 0x51, ARROWUP: 0x52,
       CTRL: 0xe0, LCTRL: 0xe0, SHIFT: 0xe1, LSHIFT: 0xe1,
       ALT: 0xe2, LALT: 0xe2, GUI: 0xe3, WIN: 0xe3,
       RCTRL: 0xe4, RSHIFT: 0xe5, RALT: 0xe6, RGUI: 0xe7,
+      RIGHTCTRL: 0xe4, RIGHTSHIFT: 0xe5, RIGHTALT: 0xe6, RIGHTGUI: 0xe7,
       // The Japanese half/full-width key is the dedicated HID Language 5
       // usage. Do not synthesize Alt+GRAVE: applications such as Zoho Chat
       // can treat that combination as a focus/menu shortcut.
@@ -411,7 +413,7 @@
     if (code === undefined && /^[0-9]$/.test(normalized)) code = normalized === '0' ? 0x27 : 0x1d + Number(normalized);
     var functionKey = /^F([1-9]|1[0-9]|2[0-4])$/.exec(normalized);
     if (code === undefined && functionKey) code = 0x39 + Number(functionKey[1]);
-    return code === undefined ? null : ((modified.valid ? modified.mask : 0) << 24) | (0x07 << 16) | code;
+    return code === undefined ? null : (((modified.valid ? modified.mask : 0) << 24) | (0x07 << 16) | code) >>> 0;
   }
 
   // Keep every editor path on one canonical label. Friendly palette aliases
@@ -493,7 +495,7 @@
     if (!wanted) return null;
     var usage = keyboardUsageForHoldLabel(wanted);
     if (usage !== null && values.some(function (value) { return value.type === 'hid_usage'; })) return usage;
-    var layer = layerNumberFromLabel(wanted);
+    var layer = /^\d+$/.test(wanted) ? Number(wanted) : layerNumberFromLabel(wanted);
     if (layer !== null && values.some(function (value) { return value.type === 'layer_id'; })) return layer;
     var normalized = wanted.toUpperCase().replace(/[\s_\-\/]+/g, '');
     for (var i = 0; i < values.length; i++) {
@@ -788,6 +790,22 @@
           param1: deviceAction.binding.param1 || 0,
           param2: deviceAction.binding.param2 || 0
         };
+      }
+      var selectMatch = /^BT([0-4])$/.exec(wantedBluetoothAction);
+      if (selectMatch) {
+        var selected = null;
+        Object.keys(behaviorById).some(function (id) {
+          var detail = behaviorById[id] || {};
+          if (!/bluetooth/i.test(String(detail.displayName || ''))) return false;
+          return (detail.metadata || []).some(function (set) {
+            return (set.param1 || []).some(function (value) {
+              if (value.type !== 'constant' || !/select\s+profile/i.test(String(value.name || ''))) return false;
+              selected = { behaviorId: Number(detail.id), param1: Number(value.constant), param2: Number(selectMatch[1]) };
+              return true;
+            });
+          });
+        });
+        if (selected) return selected;
       }
       // Some sosho firmware revisions expose BT1..BT4 as numeric behavior
       // labels (the firmware does not provide a display name for them).  The
@@ -1112,6 +1130,14 @@
     return match;
   }
 
+  // Keyboard usages above Keypad = (0x67), other than modifiers, are rejected by older firmware.
+  function needsExtendedUsage(binding) {
+    return [binding && binding.param1, binding && binding.param2].some(function (value) {
+      var usage = Number(value) & 0xffff;
+      return ((Number(value) >>> 16) & 0xff) === 0x07 && usage > 0x67 && (usage < 0xe0 || usage > 0xe7);
+    });
+  }
+
   function bindingsEqual(a, b) {
     return !!a && !!b && String(a.behaviorId) === String(b.behaviorId) && Number(a.param1 || 0) === Number(b.param1 || 0) && Number(a.param2 || 0) === Number(b.param2 || 0);
   }
@@ -1178,7 +1204,7 @@
             if (/^(BOOTLOADER|RESET)$/i.test(String(desiredLabel || '').trim())) {
               throw new Error(desiredLabel + ' は接続中ファームウェアのbehavior一覧にありません。UF2のブートローダー書き込みはキーマップ割り当てとは別経路です。');
             }
-            throw new Error(id + ' の割り当てを公式behavior bindingへ変換できません: ' + desiredLabel);
+            throw new Error(id + ' の割り当てを公式behavior bindingへ変換できません: ' + desiredLabel + (holdLabel ? '（ホールド: ' + holdLabel + '）。タップ/ホールドのタップには通常のキーだけを指定できます。' : ''));
           }
           if (!sameBinding(original, desired)) changes.push({ layerId: layer.id, keyPosition: position, binding: desired });
         });
@@ -1231,6 +1257,9 @@
       setStatus('保存・再読み取り成功: ' + totalChanges + '件 / ' + lockText);
     } catch (error) {
       var errorText = error.message || String(error);
+      if (writePhase === 'write' && changes.some(function (change) { return needsExtendedUsage(change.binding); })) {
+        errorText += '（日本語キー・F13以降などは、2026-12-27以降の右側ファームウェアが必要です）';
+      }
       if (writePhase === 'prepare') {
         setVerificationStep('prepare', 'failure', errorText);
         setVerificationStep('write', 'failure', '書き込み送信は実行されませんでした。');
