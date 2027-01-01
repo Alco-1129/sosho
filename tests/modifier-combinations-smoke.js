@@ -101,7 +101,7 @@ for (const [label, modifiers, code, display, packedModifiers = modifiers] of cas
 if (diagnostics.parse('LALT+LALT+S').valid) throw new Error('duplicate modifiers must be rejected');
 if (diagnostics.parse('NOT_A_MODIFIER+S').valid) throw new Error('unknown modifiers must be rejected');
 
-if (!/function keyboardUsageForHoldLabel\(value\)[\s\S]*parseModifiedLabel\(rawLabel\)/.test(source) || !/function keyboardUsageForLabel\(value\)\s*\{\s*return keyboardUsageForHoldLabel\(value\);/.test(source)) {
+if (!/function keyboardUsageForHoldLabel\(value, layout\)[\s\S]*parseModifiedLabel\(rawLabel\)/.test(source) || !/function keyboardUsageForLabel\(value\)\s*\{\s*return keyboardUsageForHoldLabel\(value\);/.test(source)) {
   throw new Error('normal and hold-tap resolution do not share modifier parsing');
 }
 if (!/return code === undefined \? null : \(\(\(modified\.valid \? modified\.mask : 0\) << 24\)/.test(source)) {

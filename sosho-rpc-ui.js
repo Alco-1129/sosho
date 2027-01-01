@@ -209,7 +209,43 @@
     }
     return null;
   }
-  function hidUsageLabel(value) {
+  // Windows with a Japanese (JIS 106/109) keyboard layout turns several HID
+  // usages into other characters than a US layout does: "@" is the key at the
+  // US "[" position, and Shift+2 types a double quote. [plain, shifted].
+  var jisCharacters = {
+    0x1f: [null, '"'], 0x23: [null, '&'], 0x24: [null, "'"], 0x25: [null, '('], 0x26: [null, ')'],
+    0x2d: ['-', '='], 0x2e: ['^', '~'], 0x2f: ['@', '`'], 0x30: ['[', '{'], 0x31: [']', '}'],
+    0x33: [';', '+'], 0x34: [':', '*'], 0x36: [',', '<'], 0x37: ['.', '>'], 0x38: ['/', '?'],
+    0x87: ['\\', '_'], 0x89: ['¥', '|']
+  };
+  // Characters that keep their US position on a JIS layout are not listed, so
+  // they fall through to the US tables.
+  var jisUsageByCharacter = {};
+  Object.keys(jisCharacters).forEach(function (code) {
+    jisCharacters[code].forEach(function (character, shift) {
+      if (character) jisUsageByCharacter[character] = (((shift ? 0x02 : 0) << 24) | (0x07 << 16) | Number(code)) >>> 0;
+    });
+  });
+
+  function currentLayout() {
+    var choice = typeof document !== 'undefined' && document.getElementById('layout-selector');
+    return choice ? choice.value : '';
+  }
+
+  function jisUsage(character) {
+    var key = character === '＠' ? '@' : character === '￥' ? '¥' : character;
+    return Object.prototype.hasOwnProperty.call(jisUsageByCharacter, key) ? jisUsageByCharacter[key] : null;
+  }
+
+  global.soshoJisLayout = {
+    isActive: function () { return currentLayout() === 'Japanese'; },
+    usage: jisUsage,
+    character: function (code, shifted) {
+      return jisCharacters[code] && jisCharacters[code][shifted ? 1 : 0] || '';
+    }
+  };
+
+  function hidUsageLabel(value, layout) {
     var number = Number(value);
     if (!Number.isFinite(number)) return '';
     var usage = number >>> 0;
@@ -242,15 +278,20 @@
         : code >= 0x3a && code <= 0x45
           ? 'F' + String(code - 0x39)
           : (names[code] || 'HID 0x' + code.toString(16).toUpperCase());
-    var layoutChoice = typeof document !== 'undefined' && document.getElementById('layout-selector');
-    if (code === 0x35 && modifierMask === 0 && layoutChoice && layoutChoice.value === 'Japanese') return '半角/全角';
+    var japanese = (layout || currentLayout()) === 'Japanese';
+    if (code === 0x35 && modifierMask === 0 && japanese) return '半角/全角';
+    var jis = japanese && jisCharacters[code];
+    if (jis) {
+      if (modifierMask === modifierBits.LSHIFT && jis[1]) return jis[1];
+      if (jis[0]) base = jis[0];
+    }
     // Preserve the actual shortcut in readback. Alt+Grave is not the JIS
     // half/full-width usage and must not be hidden by an equivalent label.
     // Render shifted punctuation as the character the user selected.  This
     // keeps read-back labels such as `!`, `@`, and `?` identical to the
     // palette labels instead of showing an implementation-only Shift+digit
     // form.
-    if (modifierMask === modifierBits.LSHIFT) {
+    if (modifierMask === modifierBits.LSHIFT && !(japanese && (jis || (code >= 0x1e && code <= 0x27 && code > 0x22)))) {
       var shiftedNames = {
         0x1e: '!', 0x1f: '@', 0x20: '#', 0x21: '$', 0x22: '%',
         0x23: '^', 0x24: '&', 0x25: '*', 0x26: '(', 0x27: ')',
@@ -342,7 +383,7 @@
     return null;
   }
 
-  function keyboardUsageForHoldLabel(value) {
+  function keyboardUsageForHoldLabel(value, layout) {
     // Keep this as the single source of truth for normal keys, drag-and-drop,
     // hold-tap parameters, tap-dance parameters, and modifier combinations.
     // The old implementation had two slightly different tables and removed
@@ -406,6 +447,10 @@
       '＊': shifted(0x25), '（': shifted(0x26), '）': shifted(0x27), '＃': shifted(0x20),
       '＄': shifted(0x21), '％': shifted(0x22)
     };
+    if ((layout || currentLayout()) === 'Japanese') {
+      var jisValue = jisUsage(canonicalKeyLabel(baseLabel));
+      if (jisValue !== null) return (jisValue | ((modified.valid ? modified.mask : 0) << 24)) >>> 0;
+    }
     var japaneseCode = japaneseHalfFullwidthCode(baseLabel);
     var code = japaneseCode;
     if (code === null) code = named[normalized];
@@ -445,6 +490,23 @@
   global.soshoCanonicalKeyLabel = canonicalKeyLabel;
 
   if (!editor || !readButton || !writeButton || typeof global.ZmkStudioRpc !== 'function') return;
+
+  var shownLayout = currentLayout();
+  var layoutSelect = document.getElementById('layout-selector');
+  if (layoutSelect && layoutSelect.addEventListener) layoutSelect.addEventListener('change', function () {
+    var from = shownLayout || 'Japanese';
+    var to = currentLayout();
+    shownLayout = to;
+    if (!from || from === to) return;
+    var relabel = function (label) {
+      var before = keyboardUsageForHoldLabel(label, from);
+      if (before === null || before === keyboardUsageForHoldLabel(label, to)) return label;
+      return hidUsageLabel(before, to) || label;
+    };
+    Object.keys(labelById).forEach(function (id) { labelById[id] = relabel(labelById[id]); });
+    Object.keys(encoderLabelById).forEach(function (id) { encoderLabelById[id] = relabel(encoderLabelById[id]); });
+    if (editor.relabel) editor.relabel(relabel);
+  });
 
   function layerNumberFromLabel(value) {
     var match = /^(?:MO|TO|TG|TT|OSL|LAYER|MOMENTARY LAYER|LAYER TOGGLE|TAP-TOGGLE LAYER|ONE-SHOT LAYER)\s*(\d+)$/i.exec(String(value || '').trim());

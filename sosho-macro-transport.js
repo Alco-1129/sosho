@@ -124,6 +124,12 @@
       mask |= macroModifierBits[modifier];
     }
     var normalized = parts[parts.length - 1].trim().toUpperCase();
+    var jis = global.soshoJisLayout;
+    var jisValue = jis && jis.isActive() ? jis.usage(parts[parts.length - 1].trim()) : null;
+    if (jisValue !== null) {
+      // The JIS table carries its own Shift in the HID "LSHIFT" position.
+      return ((jisValue | (mask << 24)) >>> 0);
+    }
     var usage = keyIds[normalized];
     if (usage == null && shiftedKeyIds[parts[parts.length - 1].trim()] != null) {
       usage = shiftedKeyIds[parts[parts.length - 1].trim()];
@@ -202,6 +208,13 @@
       }
       var modifierMask = encoded >>> 24;
       var usage = encoded & 0xffff;
+      var jis = global.soshoJisLayout;
+      var jisKey = jis && jis.isActive() ? jis.character(usage, modifierMask === macroModifierBits.LSHFT) : '';
+      if (jisKey && (modifierMask === 0 || modifierMask === macroModifierBits.LSHFT)) {
+        steps.push(jisKey + '|' + modeName(bytes[offset + 4]) + '|' + get16(bytes, offset + 5));
+        offset += 7;
+        continue;
+      }
       var shiftedKey = modifierMask === macroModifierBits.LSHFT && Object.keys(shiftedKeyIds).find(function (key) { return shiftedKeyIds[key] === usage; });
       var key = shiftedKey || literalKeyNames[usage] || Object.keys(keyIds).filter(function (k) { return keyIds[k] === usage; })[0] || ('0x' + usage.toString(16));
       if (!shiftedKey && modifierMask) {

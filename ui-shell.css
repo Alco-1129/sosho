@@ -208,3 +208,9 @@ body.kl .fw-flasher .fw-status[data-state="ok"] { color: var(--kl-accent) !impor
 body.kl .fw-flasher .fw-status[data-state="error"] { color: var(--kl-red) !important; }
 /* The card spacing on tab panels must not make the keyboard row taller than the keyboard. */
 body.kl .kl-grid .card.editor { margin: 0 !important; }
+
+/* Key names wrap between words, never inside them; long ones get smaller. */
+body.kl #keyboard .key .key-main, body.kl #keyboard .key .key-sub { display: block; white-space: normal !important; max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
+body.kl #keyboard .key .key-main.key-long { font-size: 10px !important; }
+body.kl #keyboard .key .key-sub { font-size: 8.5px !important; opacity: .72; margin-top: 1px; }
+body.kl #keyboard .key { padding: 2px !important; overflow: hidden; }

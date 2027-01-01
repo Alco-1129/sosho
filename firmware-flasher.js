@@ -72,7 +72,7 @@
   var manifest = null;
   var busy = false;
 
-  function text() { return !language || language.value === 'ja' ? copy.ja : copy.en; }
+  function text() { return !language || language.value !== 'en' ? copy.ja : copy.en; }
   function show(message, state) { status.hidden = false; status.textContent = message; status.dataset.state = state || ''; }
   function render() {
     var values = text();

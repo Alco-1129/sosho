@@ -1401,18 +1401,17 @@
       cluster.className = 'encoder-cluster';
       cluster.dataset.encoderPanel = side;
       cluster.dataset.layer = String(layer);
-      var sideLabel = side === 'left' ? (copy.leftModule || '左側') : (copy.rightModule || '右側');
-      var encoderTitle = copy.encoderTitle || 'ロータリーエンコーダー';
-      var assignmentLabel = copy.encoderAssignment || '割り当て';
-      cluster.innerHTML = '<div class="encoder-cluster-heading"><strong>' + sideLabel + ' · ' + encoderTitle + '</strong><span>' + assignmentLabel + '（回転方向を選択）</span></div>';
-      [['ccw', copy.encoderLeft || '↺ 左回転'], ['cw', copy.encoderRight || '↻ 右回転']].forEach(function (entry) {
+      // Written in Japanese so that i18n.js can translate it and follow later language changes.
+      var sideLabel = side === 'left' ? '左側' : '右側';
+      cluster.innerHTML = '<div class="encoder-cluster-heading"><strong>' + sideLabel + ' · ロータリーエンコーダー</strong><span>割り当て（回転方向を選択）</span></div>';
+      [['ccw', '↺ 左回転'], ['cw', '↻ 右回転']].forEach(function (entry) {
         var target = 'l' + layer + '-' + side + '-encoder-' + entry[0];
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'encoder-target';
         button.dataset.target = target;
         button.innerHTML = entry[1] + '<span class="encoder-assignment"></span>';
-        button.setAttribute('aria-label', sideLabel + ' ' + entry[1] + ' ' + assignmentLabel);
+        button.setAttribute('aria-label', sideLabel + ' ' + entry[1] + ' 割り当て');
         button.addEventListener('click', function () {
           var assignments = readAssignments();
           updateInspector(target, assignments[target] || encoderSetting(side, entry[0]));
@@ -1469,7 +1468,7 @@
     var value = button.querySelector('.encoder-assignment');
     var match = /^l\d+-(left|right)-encoder-(ccw|cw)$/.exec(target);
     var loaded = !window.soshoEditor || typeof window.soshoEditor.isKeymapLoaded !== 'function' || window.soshoEditor.isKeymapLoaded();
-    if (value) value.textContent = loaded ? (assignments[target] || (match ? encoderActionLabel(encoderSetting(match[1], match[2])) : '未設定')) : '';
+    if (value) value.textContent = loaded ? ((assignments[target] && window.soshoKeyText ? window.soshoKeyText(assignments[target]) : assignments[target]) || (match ? encoderActionLabel(encoderSetting(match[1], match[2])) : '未設定')) : '';
   }
 
   function encoderActionLabel(value) {
