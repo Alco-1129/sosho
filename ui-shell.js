@@ -172,7 +172,7 @@
   windowsCard = windowsCard && windowsCard.closest('section');
   var diagnostics = $('.studio-diagnostics');
   if (diagnostics) diagnostics.open = true;
-  move(panels.firmware, [$('.download-card'), windowsCard, document.getElementById('rpc-verification'), diagnostics]);
+  move(panels.firmware, [$('.download-card'), $('.fw-flasher'), windowsCard, document.getElementById('rpc-verification'), diagnostics]);
 
   var footerNotes = Array.prototype.filter.call(app.children, function (node) { return node.matches('p.footer-note'); });
   var footer = $('.studio-footer');

@@ -1,39 +1,27 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+// The page script is a classic script, so evaluate it with a stand-in module.
+const exported = { exports: {} };
+new Function('module', 'window', fs.readFileSync('firmware-flasher.js', 'utf8'))(exported, undefined);
+const { uf2Payload, checkSide } = exported.exports;
 
-const html = fs.readFileSync('index.html', 'utf8');
-const enhancements = fs.readFileSync('ui-enhancements.js', 'utf8');
-const transport = fs.readFileSync('zmk-studio-transport.js', 'utf8');
-const css = fs.readFileSync('ui-overrides.css', 'utf8');
-
-assert.match(enhancements, /setupBootloaderWriter/);
-assert.match(enhancements, /showOpenFilePicker/);
-assert.match(enhancements, /showDirectoryPicker/);
-assert.match(enhancements, /INFO_UF2\.TXT/);
-assert.match(enhancements, /INDEX\.HTM/);
-assert.match(enhancements, /0x0A324655/);
-assert.match(enhancements, /0x9E5D5157/);
-assert.match(enhancements, /0x0AB16F30/);
-assert.match(enhancements, /SO-SHO-UPDATE\.UF2/);
-assert.match(enhancements, /createWritable/);
-assert.match(enhancements, /requestPermission/);
-assert.match(transport, /ブートローダー中はUF2書き込みを使用してください/);
-assert.match(enhancements, /ブートローダー書き込み/);
-assert.match(css, /\.bootloader-card/);
-assert.match(css, /\.bootloader-status\[data-state="error"\]/);
-
-function validUf2Header() {
-  const buffer = new ArrayBuffer(512);
-  const view = new DataView(buffer);
-  view.setUint32(0, 0x0A324655, true);
-  view.setUint32(4, 0x9E5D5157, true);
-  view.setUint32(508, 0x0AB16F30, true);
-  return view;
+const manifest = JSON.parse(fs.readFileSync('firmware/manifest.json', 'utf8'));
+const payload = {};
+for (const side of ['right', 'left']) {
+  const { file, sha256 } = manifest.sides[side];
+  const data = fs.readFileSync('firmware/' + file);
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'), sha256, file);
+  payload[side] = uf2Payload(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
 }
 
-const valid = validUf2Header();
-assert.equal(valid.getUint32(0, true), 0x0A324655);
-assert.equal(valid.getUint32(4, true), 0x9E5D5157);
-assert.equal(valid.getUint32(508, true), 0x0AB16F30);
+assert.equal(checkSide('right', payload.right), 'ok');
+assert.equal(checkSide('left', payload.left), 'ok');
+assert.equal(checkSide('left', payload.right), 'block');
+assert.equal(checkSide('right', payload.left), 'confirm');
+assert.equal(checkSide('left', null), 'confirm');
+assert.throws(() => uf2Payload(new ArrayBuffer(512)));
 
-console.log('SO-SHO bootloader UF2 writer smoke test passed');
+assert.match(fs.readFileSync('index.html', 'utf8'), /firmware-flasher\.js/);
+
+console.log('SO-SHO browser firmware writer test passed');
