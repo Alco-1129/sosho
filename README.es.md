@@ -19,7 +19,7 @@ El firmware está en [sosho-firmware](https://github.com/robo1129-ops/sosho-firm
 | Avanzado | Exportar/importar JSON |
 | Firmware / Conexión | Escribir desde el navegador, descargar UF2/ZIP, registro de conexión |
 
-- Idiomas: 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (las traducciones distintas del japonés se generaron automáticamente y no las han revisado hablantes nativos)
+- Idiomas (al principio sigue el idioma del sistema; inglés si no está disponible): 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (las traducciones distintas del japonés se generaron automáticamente y no las han revisado hablantes nativos)
 - Tema oscuro/claro y cuatro colores de acento
 - PDF del mapa de teclas generado en el navegador, sin enviar nada fuera
 

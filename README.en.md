@@ -19,7 +19,7 @@ The firmware lives in [sosho-firmware](https://github.com/robo1129-ops/sosho-fir
 | Advanced | Export/import JSON |
 | Firmware / Connection | Write from the browser, download UF2/ZIP, connection log |
 
-- Interface languages: 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (translations other than Japanese are machine-made and not checked by native speakers)
+- Interface languages (follows your system language at first, English if unsupported): 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (translations other than Japanese are machine-made and not checked by native speakers)
 - Dark/light theme and four accent colors
 - A printable keymap PDF, generated in the browser and sent nowhere
 

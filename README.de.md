@@ -19,7 +19,7 @@ Die Firmware liegt in [sosho-firmware](https://github.com/robo1129-ops/sosho-fir
 | Erweitert | JSON exportieren/importieren |
 | Firmware / Verbindung | Aus dem Browser schreiben, UF2/ZIP herunterladen, Verbindungsprotokoll |
 
-- Sprachen: 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (Übersetzungen außer Japanisch sind maschinell erstellt und nicht muttersprachlich geprüft)
+- Sprachen (anfangs die Systemsprache, sonst Englisch): 日本語, English, 简体中文, 한국어, ไทย, Español, Deutsch (Übersetzungen außer Japanisch sind maschinell erstellt und nicht muttersprachlich geprüft)
 - Dunkles/helles Design und vier Akzentfarben
 - PDF der Belegung, im Browser erzeugt und nirgendwohin gesendet
 

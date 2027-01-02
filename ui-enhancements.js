@@ -87,13 +87,22 @@
     de: { runtimeTitle: 'Aktuelle Werte (Webprofil)', runtimeNote: 'Mit den Tasten werden Anpassungswerte in diesem Browser gespeichert. Laufzeitänderungen am Gerät verwenden die zugewiesenen CPI-, Trackpad-Skalierungs- und Scrollschritt-Aktionen.', cpiLabel: 'Trackball-CPI', padScaleLabel: 'Trackpad-Bewegung', scrollAmountLabel: 'Scrollmenge', decrease: 'Verringern', increase: 'Erhöhen' }
   };
 
+  /* The browser reports the OS display language unless the user changed it in the
+   * browser. Only the first preference counts; unsupported languages get English. */
+  function systemLanguage(preferred) {
+    var tag = String(preferred && preferred[0] || '').toLowerCase();
+    var primary = tag.split(/[-_]/)[0];
+    if (primary === 'zh') return 'zh-CN';
+    return ['ja', 'en', 'ko', 'th', 'es', 'de'].indexOf(primary) >= 0 ? primary : 'en';
+  }
+
+  /* A language picked from the menu wins; otherwise follow the system. */
   function storedLanguage() {
     try {
-      var value = localStorage.getItem('sosho-language-v1') || 'ja';
-      return Object.prototype.hasOwnProperty.call(languageCatalog, value) ? value : 'ja';
-    } catch (error) {
-      return 'ja';
-    }
+      var value = localStorage.getItem('sosho-language-v1');
+      if (value && Object.prototype.hasOwnProperty.call(languageCatalog, value)) return value;
+    } catch (error) { /* storage blocked: fall through to the system language */ }
+    return systemLanguage(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]);
   }
 
   function textFor(language, key) {
