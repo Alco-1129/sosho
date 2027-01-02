@@ -42,6 +42,7 @@ Current versions: right 2027-01-01, left 2027-01-02. If this fails, download the
 
 ## Notes
 
+- **Layout detection:** at first the PC's keyboard layout is read and selected (Chrome and Edge). Pick another from the menu if it is wrong.
 - **Japanese layout:** with layout "Japanese", symbols are saved as the characters a PC set to the Japanese layout will type. UK, German, French and others are still treated as US for symbols.
 - **Macros:** they are not read automatically over the Windows BLE bridge. Writing without reading may erase the keyboard's macros, so edit macros over USB.
 - **Backup:** download the JSON before large changes.

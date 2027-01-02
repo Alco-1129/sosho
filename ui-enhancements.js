@@ -952,12 +952,45 @@
     reference.appendChild(badge);
   }
 
+  /* Names the OS keyboard layout from the characters its unshifted keys type. */
+  function detectKeyboardLayout(map) {
+    function types(code, character) { return map.get(code) === character; }
+    if (types('KeyS', 'o') && types('KeyD', 'e')) return 'Dvorak';
+    if (types('KeyS', 'r') && types('KeyD', 's')) return 'Colemak';
+    if (types('KeyW', 'd') && types('KeyD', 'h')) return 'Workman';
+    if (types('KeyQ', 'a') && types('KeyW', 'z')) return 'French';
+    if (types('KeyY', 'z') && types('Semicolon', '\u00f6')) return 'German';
+    if (types('BracketLeft', '@') && types('BracketRight', '[')) return 'Japanese';
+    if (types('Backslash', '#') && types('Quote', "'")) return 'UK';
+    return 'US';
+  }
+
+  /* Browsers without the Keyboard Map API cannot tell, so guess from the language. */
+  function guessedKeyboardLayout() {
+    return /^ja\b/i.test(navigator.language || '') ? 'Japanese' : 'US';
+  }
+
   var layoutSelector = document.getElementById('layout-selector');
   if (layoutSelector) {
-    layoutSelector.value = localStorage.getItem('sosho-layout-language-v1') || 'Japanese';
+    var detecting = false;
+    var showLayout = function (layout) {
+      layoutSelector.value = layout;
+      detecting = true;
+      // Other scripts relabel the keys on change.
+      layoutSelector.dispatchEvent(new Event('change'));
+      detecting = false;
+    };
     layoutSelector.addEventListener('change', function () {
-      localStorage.setItem('sosho-layout-language-v1', layoutSelector.value);
+      if (!detecting) localStorage.setItem('sosho-layout-language-v1', layoutSelector.value);
     });
+    // A layout picked from the menu wins; otherwise follow the keyboard layout of the PC.
+    var savedLayout = localStorage.getItem('sosho-layout-language-v1');
+    showLayout(savedLayout || guessedKeyboardLayout());
+    if (!savedLayout && navigator.keyboard && navigator.keyboard.getLayoutMap) {
+      navigator.keyboard.getLayoutMap().then(function (map) {
+        if (map.size && !localStorage.getItem('sosho-layout-language-v1')) showLayout(detectKeyboardLayout(map));
+      }).catch(function () { /* blocked by the browser: keep the guess */ });
+    }
   }
 
   var hint = document.querySelector('.hint');

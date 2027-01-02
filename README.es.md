@@ -42,6 +42,7 @@ Versiones actuales: derecha 2027-01-01, izquierda 2027-01-02. Si falla, descargu
 
 ## Avisos
 
+- **Detección de la distribución:** al principio se lee la del PC y se selecciona (Chrome y Edge). Si no es correcta, elija otra en el menú.
 - **Distribución japonesa:** con "Japanese", los símbolos se guardan como los caracteres que escribirá un PC con distribución japonesa. En UK, German, French y otras, los símbolos se tratan como US.
 - **Macros:** con el puente BLE de Windows no se leen automáticamente. Escribir sin leer puede borrar las macros del teclado; edítelas por USB.
 - **Copia de seguridad:** descargue el JSON antes de cambios grandes.

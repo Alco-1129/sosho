@@ -42,6 +42,7 @@ Aktuelle Versionen: rechts 2027-01-01, links 2027-01-02. Schlägt es fehl, die U
 
 ## Hinweise
 
+- **Layout-Erkennung:** Anfangs wird das Tastaturlayout des PCs gelesen und gewählt (Chrome und Edge). Stimmt es nicht, im Menü ändern.
 - **Japanisches Layout:** Bei „Japanese“ werden Symbole so gespeichert, wie ein PC mit japanischem Layout sie schreibt. Bei UK, German, French usw. werden Symbole weiterhin wie US behandelt.
 - **Makros:** Über die Windows-BLE-Brücke werden sie nicht automatisch gelesen. Schreiben ohne Lesen kann die Makros der Tastatur löschen, daher per USB bearbeiten.
 - **Sicherung:** Vor größeren Änderungen die JSON-Datei herunterladen.
