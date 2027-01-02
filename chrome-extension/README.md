@@ -1,28 +1,20 @@
-# SO-SHO BLE diagnostics extension
+# SO-SHO BLE 診断拡張
 
-This is a small Manifest V3 Chrome extension for isolating Web Bluetooth and ZMK Studio GATT connection problems from the public editor page.
+日本語 | [English](README.en.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md) | [ไทย](README.th.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
-It does not change Windows Bluetooth settings, pairing state, firmware, or the keyboard. The user must explicitly choose a device in Chrome's Device Picker.
+公開ページとは別に、Web Bluetooth と ZMK Studio の GATT 接続を確認する Chrome 拡張（Manifest V3）です。Windowsの設定、ペアリング、ファームウェアは変更しません。
 
-## Load locally
+## 読み込み
 
-1. Open `chrome://extensions` in Chrome.
-2. Enable Developer mode.
-3. Choose **Load unpacked** and select this directory.
-4. Open the extension popup and run **ブラウザー診断**.
-5. Choose **soshoへ接続** and select only an SO-SHO/ZMK device if it appears.
+1. `chrome://extensions` を開き、デベロッパーモードを有効にします。
+2. 「パッケージ化されていない拡張機能を読み込む」で、このフォルダーを選びます。
+3. ポップアップで「ブラウザー診断」を実行し、「soshoへ接続」でSO-SHOを選びます。
 
-## What it checks
+## 確認できること
 
-- Secure context and Web Bluetooth API availability
-- `requestDevice()` and `getAvailability()` support
-- Windows Chrome's `getDevices()` support, when available
-- Official ZMK Studio service and characteristic discovery
-- GATT notifications and disconnect events
-
-The official ZMK Studio UUIDs are used:
+セキュアコンテキストとWeb Bluetoothの可否、ZMK Studioのサービスと特性の検出、通知と切断のイベントです。
 
 - Service: `00000000-0196-6107-c967-c5cfb1c2482a`
 - Characteristic: `00000001-0196-6107-c967-c5cfb1c2482a`
 
-Chrome's `chrome.bluetoothLowEnergy` API is ChromeOS-only. Therefore this extension is a diagnostic path through Web Bluetooth, not a replacement for the Windows Bluetooth stack.
+`chrome.bluetoothLowEnergy` はChromeOS専用のため、この拡張はWindowsのBluetoothの代わりにはなりません。
