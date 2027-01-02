@@ -30,6 +30,8 @@ The firmware lives in [sosho-firmware](https://github.com/robo1129-ops/sosho-fir
 3. Edit after the keyboard has been read.
 4. Press Save and check that the read-back matches.
 
+Drag a key from the list on the right (Basic, F keys, Modifiers, Layers and so on) to assign it directly. Click a key on the keyboard to open the detailed editor for combinations and tap / hold.
+
 Do not connect USB and Bluetooth at the same time.
 
 ## Writing firmware

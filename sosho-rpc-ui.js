@@ -588,6 +588,9 @@
     return null;
   }
 
+  // Lets a test check every listed action against the connected keyboard without writing.
+  global.soshoResolveBinding = function (label) { return resolveBinding(label, null); };
+
   function setStatus(text) {
     status.textContent = text;
     if (typeof global.soshoLog === 'function') global.soshoLog('rpc', text);
@@ -607,6 +610,9 @@
   function mapDeviceState() {
     var keymap = deviceState.keymap;
     var uiLayers = editor.getLayers();
+    // Show exactly the layers the keyboard has; the built-in notes describe the defaults only.
+    if (uiLayers.length > keymap.layers.length) uiLayers.length = keymap.layers.length;
+    uiLayers.forEach(function (uiLayer) { uiLayer.description = ''; });
     while (uiLayers.length < keymap.layers.length) {
       uiLayers.push({name:'Layer ' + uiLayers.length, description:'', left:Array(22).fill(''), right:Array(22).fill('')});
     }

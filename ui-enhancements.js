@@ -1007,16 +1007,7 @@
   if (palette) {
     var additions = document.createElement('div');
     additions.className = 'palette-additions';
-    additions.innerHTML = '<details class="palette-group" open><summary>通常キー <span>A / ENTER / 数字 / 記号</span></summary><div class="palette-grid" data-basic-palette></div><p class="palette-help">キーをつかんで、上の実機配列へドラッグ＆ドロップしてください。</p></details>' +
-      '<details class="palette-group" open><summary>日本語 / JIS <span>かな・英数・変換</span></summary><div class="palette-grid" data-jis-palette></div><p class="palette-help">Windowsの日本語入力で使うLANG/INTキーです。</p></details>' +
-      '<details class="palette-group" open><summary>メディア / オーディオ <span>音量・再生・ミュート</span></summary><div class="palette-grid" data-media-palette></div><p class="palette-help">標準Consumer HIDのメディア操作です。マイクは「マイクキャプチャ切替」として送信します。</p></details>' +
-      '<details class="palette-group" open><summary>レイヤー <span>TO / MO / TG / TT / OSL</span></summary><div class="palette-grid" data-layer-palette></div><p class="palette-help">レイヤー操作をキーへクリックまたはドラッグで割り当てます。</p></details>' +
-      '<details class="palette-group" open><summary>特殊キー <span>RESET / BOOT / SCROLL</span></summary><div class="palette-grid" data-special-palette></div><p class="palette-help">デバイス操作や押下中スクロールを割り当てます。</p></details>' +
-      '<details class="palette-group" open><summary>ASCII <span>文字コード</span></summary><div class="palette-grid" data-ascii-palette></div><p class="palette-help">ASCII文字をキーへ割り当てます。</p></details>' +
-      '<details class="palette-group" open><summary>タップダンス <span>1回 / 2回 / 3回 / ホールド</span></summary><div data-tap-dance-list></div><div class="tap-dance-form"><label>名前<input data-td-name value="TD1"></label><label>判定時間(ms)<input data-td-term type="number" min="50" max="1000" step="10" value="200"></label><label>1回<select data-td-single></select></label><label>2回<select data-td-double></select></label><label>3回<select data-td-triple></select></label><label>ホールド<select data-td-hold></select></label><button class="chip wide" type="button" data-add-tap-dance>タップダンスを作成</button></div><p class="palette-help">作成した定義をドラッグすると、選択したキーに割り当てられます。</p></details>';
-    palette.appendChild(additions);
 
-    var basicKeys = 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 Enter Backspace Tab Escape Space Minus Equal Comma Period Slash Semicolon Quote Left Right Up Down'.split(' ');
     function choosePaletteAction(chip, action) {
       /* A search result should be useful with a normal click as well as with
        * drag-and-drop.  When a physical key is selected, assign immediately;
@@ -1029,70 +1020,12 @@
       }
       chip.classList.toggle('palette-selected');
     }
-    var basicPalette = additions.querySelector('[data-basic-palette]');
-    basicKeys.forEach(function (name) {
-      var chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip';
-      chip.draggable = true;
-      chip.textContent = name;
-      chip.title = name + 'をキーマップへドラッグ';
-      chip.addEventListener('click', function () { choosePaletteAction(chip, name); });
-      chip.addEventListener('dragstart', function (event) {
-        event.dataTransfer.setData('text/plain', 'action:' + name);
-      });
-      basicPalette.appendChild(chip);
-    });
 
-    var japaneseKeys = [
-      ['かな', 'LANG1'],
-      ['英数', 'LANG2'],
-      ['半角/全角', 'LANG5'],
-      ['カナ/かな', 'INT2'],
-      ['変換', 'INT4'],
-      ['無変換', 'INT5'],
-      ['￥', 'INT3'],
-      ['ろ', 'INT1']
-    ];
-    var jisPalette = additions.querySelector('[data-jis-palette]');
-    japaneseKeys.forEach(function (entry) {
-      var chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip jis-chip';
-      chip.draggable = true;
-      chip.textContent = entry[0];
-      chip.title = entry[0] + ' (' + entry[1] + ') をキーマップへドラッグ';
-      var paletteAction = entry[0] === '半角/全角' ? entry[0] : entry[1];
-      chip.addEventListener('click', function () { choosePaletteAction(chip, paletteAction); });
-      chip.addEventListener('dragstart', function (event) {
-        event.dataTransfer.setData('text/plain', 'action:' + paletteAction);
-      });
-      jisPalette.appendChild(chip);
-    });
-
-    var mediaPalette = additions.querySelector('[data-media-palette]');
-    var mediaActions = [
-      ['音量＋', 'MEDIA_VOLUME_UP'],
-      ['音量−', 'MEDIA_VOLUME_DOWN'],
-      ['スピーカー/音声ミュート', 'MEDIA_MUTE'],
-      ['再生/一時停止', 'MEDIA_PLAY_PAUSE'],
-      ['次の曲', 'MEDIA_NEXT'],
-      ['前の曲', 'MEDIA_PREV'],
-      ['停止', 'MEDIA_STOP'],
-      ['再生', 'MEDIA_PLAY'],
-      ['一時停止', 'MEDIA_PAUSE'],
-      ['早送り', 'MEDIA_FAST_FORWARD'],
-      ['巻き戻し', 'MEDIA_REWIND'],
-      ['音声アシスタント', 'MEDIA_VOICE'],
-      ['マイクキャプチャ切替', 'MEDIA_MIC_CAPTURE']
-    ];
-    mediaActions.forEach(function (entry) { appendActionChip(mediaPalette, entry[0], entry[1], 'media-chip'); });
-
-    function appendActionChip(container, label, action, className) {
+    function appendActionChip(container, label, action) {
       var chip = document.createElement('button');
       chip.dataset.keymapAction = action;
       chip.type = 'button';
-      chip.className = 'chip' + (className ? ' ' + className : '');
+      chip.className = 'chip';
       chip.textContent = label;
       chip.title = label + 'をキーマップへ割り当て';
       chip.addEventListener('click', function () { choosePaletteAction(chip, action); });
@@ -1101,129 +1034,59 @@
       container.appendChild(chip);
     }
 
-    /* paletteGroups is scoped to the inline editor bootstrap.  Reading that
-     * private variable here raised a ReferenceError and stopped the Studio
-     * shell before it could install its layout. */
-    var shellFunctionActions = ['Ctrl', 'Shift', 'Alt', 'GUI', 'MO 0', 'MO 1', 'MO 2', 'MO 3', 'TO 0', 'TO 1', 'TO 2', 'TO 3', 'TG 0', 'TG 1', 'TG 2', 'TG 3', 'TT 0', 'TT 1', 'TT 2', 'TT 3', 'OSL 0', 'OSL 1', 'OSL 2', 'OSL 3'];
-    var shellDeviceActions = ['CPI −', 'CPI ＋', 'Trackpad −', 'Trackpad ＋', 'Scroll −', 'Scroll ＋', '押している間だけスクロール', 'スクロール切替', 'BT0', 'BT1', 'BT2', 'BT3', 'BT4', 'BT CLR', 'BT CLR ALL', 'Mouse Left', 'Mouse Right', 'Mouse Middle', 'Mouse Back', 'Mouse Forward', 'Wheel Up', 'Wheel Down', 'Wheel Left', 'Wheel Right'];
-
-    /* Keep one action palette.  The first implementation left the legacy
-     * renderPalette() toolbar inside #palette and then appended this enhanced
-     * palette below it, which made BASIC/FUNCTIONS appear twice. */
-    var functionsDetail = document.createElement('details');
-    functionsDetail.className = 'palette-group';
-    functionsDetail.dataset.paletteCategory = 'functions';
-    functionsDetail.innerHTML = '<summary>ファンクション <span>修飾キー / レイヤー</span></summary><div class="palette-grid" data-functions-palette></div><p class="palette-help">修飾キーやレイヤーをキーへドラッグ＆ドロップしてください。</p>';
-    additions.insertBefore(functionsDetail, additions.querySelector('[data-layer-palette]').closest('.palette-group'));
-    var functionsPalette = functionsDetail.querySelector('[data-functions-palette]');
-    shellFunctionActions.forEach(function (name) { appendActionChip(functionsPalette, name, name, 'function-chip'); });
-
-    var layerPalette = additions.querySelector('[data-layer-palette]');
-    [['TO(0)', 'TO 0'], ['TO(1)', 'TO 1'], ['TO(2)', 'TO 2'], ['TO(3)', 'TO 3'], ['TG(0)', 'TG 0'], ['TG(1)', 'TG 1'], ['TG(2)', 'TG 2'], ['TG(3)', 'TG 3'], ['TT(0)', 'TT 0'], ['TT(1)', 'TT 1'], ['TT(2)', 'TT 2'], ['TT(3)', 'TT 3'], ['MO(0)', 'MO 0'], ['MO(1)', 'MO 1'], ['MO(2)', 'MO 2'], ['MO(3)', 'MO 3'], ['OSL(0)', 'OSL 0'], ['OSL(1)', 'OSL 1']].forEach(function (entry) { appendActionChip(layerPalette, entry[0], entry[1]); });
-
-    var specialPalette = additions.querySelector('[data-special-palette]');
-    [['押下中スクロール', 'SCROLL_HOLD'], ['スクロール切替', 'SCROLL_TOGGLE'], ['CPI −', 'CPI_DOWN'], ['CPI ＋', 'CPI_UP'], ['パッド倍率 −', 'TP_SCALE_DOWN'], ['パッド倍率 ＋', 'TP_SCALE_UP'], ['スクロール量 −', 'SCROLL_DOWN'], ['スクロール量 ＋', 'SCROLL_UP'], ['RESET', 'RESET'], ['BOOTLOADER', 'BOOTLOADER'], ['CapsLock', 'CAPSLOCK'], ['PrintScreen', 'PSCRN']].forEach(function (entry) { appendActionChip(specialPalette, entry[0], entry[1], 'special-chip'); });
-
-    var asciiPalette = additions.querySelector('[data-ascii-palette]');
-    appendActionChip(specialPalette, leftBootloaderLabels[storedLanguage()] || leftBootloaderLabels.en, 'BOOTLOADER_LEFT', 'special-chip');
-    // Use the visible character itself as the action value.  The previous
-    // ASCII_<character> wrapper was not understood by every save path, and
-    // punctuation such as `/` could fall through to an unrelated keycode.
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-=[]\\;\',./+"~_{}|:?<>`'.split('').forEach(function (character) {
-      appendActionChip(asciiPalette, character, character, 'ascii-chip');
-    });
-
-    var optionKeys = ['未設定'].concat(basicKeys).concat(mediaActions.map(function (entry) { return entry[1]; })).concat(['Ctrl', 'Shift', 'Alt', 'GUI', 'MO 1', 'MO 2', 'BT0', 'BT1', 'BT2', 'BT3', 'BT4']);
-    var tapDanceState = [];
-    try {
-      tapDanceState = JSON.parse(localStorage.getItem('sosho-tap-dance-v1') || '[]') || [];
-    } catch (error) {
-      tapDanceState = [];
+    function layerCount() {
+      return document.querySelectorAll('.layer-button').length || 11;
     }
 
-    function makeOptionSelect(selector) {
-      var select = additions.querySelector(selector);
-      optionKeys.forEach(function (name) {
-        var option = document.createElement('option');
-        option.value = name === '未設定' ? '' : name;
-        option.textContent = name;
-        select.appendChild(option);
-      });
-      return select;
-    }
-
-    var single = makeOptionSelect('[data-td-single]');
-    var double = makeOptionSelect('[data-td-double]');
-    var triple = makeOptionSelect('[data-td-triple]');
-    var hold = makeOptionSelect('[data-td-hold]');
-    single.value = 'A';
-    double.value = 'Enter';
-    triple.value = 'Backspace';
-    hold.value = 'Escape';
-
-    function saveTapDance() {
-      try {
-        localStorage.setItem('sosho-tap-dance-v1', JSON.stringify(tapDanceState));
-      } catch (error) {
-        // Keep the editor usable even when browser storage is unavailable.
-      }
-    }
-
-    function renderTapDanceDefinitions() {
-      var list = additions.querySelector('[data-tap-dance-list]');
-      list.innerHTML = '';
-      if (!tapDanceState.length) {
-        list.innerHTML = '<p class="palette-help">まだ定義がありません。</p>';
-        return;
-      }
-      tapDanceState.forEach(function (definition, index) {
-        var row = document.createElement('div');
-        row.className = 'tap-dance-definition';
-        var label = document.createElement('span');
-        label.textContent = definition.name + ' · ' + (definition.single || '—') + ' / ' + (definition.double || '—') + ' / ' + (definition.triple || '—') + ' / hold ' + (definition.hold || '—') + ' · ' + definition.term + 'ms';
-        var drag = document.createElement('button');
-        drag.type = 'button';
-        drag.draggable = true;
-        drag.textContent = 'ドラッグして割当';
-        drag.title = 'このタップダンスをキーマップへドラッグ';
-        drag.addEventListener('dragstart', function (event) {
-          event.dataTransfer.setData('text/plain', 'action:TapDance[' + definition.name + ']');
+    function fillGroup(panel, group) {
+      group.sections.forEach(function (section) {
+        var block = document.createElement('section');
+        block.className = 'palette-section';
+        var heading = document.createElement('h5');
+        heading.textContent = section.title;
+        var grid = document.createElement('div');
+        grid.className = 'palette-grid';
+        section.keys.forEach(function (key) {
+          var label = key.action === 'BOOTLOADER_LEFT' ? (leftBootloaderLabels[storedLanguage()] || leftBootloaderLabels.en) : key.label;
+          appendActionChip(grid, label, key.action);
         });
-        row.appendChild(label);
-        row.appendChild(drag);
-        list.appendChild(row);
+        block.appendChild(heading);
+        block.appendChild(grid);
+        panel.appendChild(block);
       });
+      var help = document.createElement('p');
+      help.className = 'palette-help';
+      help.textContent = group.help;
+      panel.appendChild(help);
     }
 
-    additions.querySelector('[data-add-tap-dance]').addEventListener('click', function () {
-      var name = additions.querySelector('[data-td-name]').value.trim() || ('TD' + (tapDanceState.length + 1));
-      tapDanceState.push({
-        name: name,
-        term: Math.max(50, Math.min(1000, Number(additions.querySelector('[data-td-term]').value) || 200)),
-        single: single.value,
-        double: double.value,
-        triple: triple.value,
-        hold: hold.value
-      });
-      saveTapDance();
-      renderTapDanceDefinitions();
+    var catalogGroups = window.soshoKeyCatalog.groups(layerCount());
+    var panels = catalogGroups.map(function (group) {
+      var panel = document.createElement('div');
+      panel.className = group.id === 'device' ? 'device-settings-panel' : 'palette-group';
+      panel.dataset.paletteCategory = group.id;
+      fillGroup(panel, group);
+      additions.appendChild(panel);
+      return panel;
     });
-    renderTapDanceDefinitions();
+    function panelFor(id) {
+      return panels.filter(function (panel) { return panel.dataset.paletteCategory === id; })[0];
+    }
+    palette.appendChild(additions);
 
-    var basicDetail = additions.querySelector('[data-basic-palette]').closest('.palette-group');
-    var jisDetail = additions.querySelector('[data-jis-palette]').closest('.palette-group');
-    var mediaDetail = additions.querySelector('[data-media-palette]').closest('.palette-group');
-    var layerDetail = additions.querySelector('[data-layer-palette]').closest('.palette-group');
-    var specialDetail = additions.querySelector('[data-special-palette]').closest('.palette-group');
-    var asciiDetail = additions.querySelector('[data-ascii-palette]').closest('.palette-group');
-    var tapDanceDetail = additions.querySelector('[data-tap-dance-list]').closest('.palette-group');
-    basicDetail.dataset.paletteCategory = 'basic';
-    jisDetail.dataset.paletteCategory = 'jis';
-    mediaDetail.dataset.paletteCategory = 'media';
-    layerDetail.dataset.paletteCategory = 'layer';
-    specialDetail.dataset.paletteCategory = 'special';
-    asciiDetail.dataset.paletteCategory = 'ascii';
-    tapDanceDetail.dataset.paletteCategory = 'tap-dance';
+    /* The layer keys follow the number of layers the keyboard actually has. */
+    var shownLayers = layerCount();
+    var layerHost = document.querySelector('.layer-button');
+    layerHost = layerHost && layerHost.parentNode;
+    if (layerHost) {
+      new MutationObserver(function () {
+        if (layerCount() === shownLayers) return;
+        shownLayers = layerCount();
+        var panel = panelFor('layer');
+        panel.innerHTML = '';
+        fillGroup(panel, window.soshoKeyCatalog.groups(shownLayers).filter(function (group) { return group.id === 'layer'; })[0]);
+      }).observe(layerHost, { childList: true });
+    }
 
     var actionPanel = document.getElementById('palette');
     /* The base editor still needs the legacy #palette node while it boots,
@@ -1236,13 +1099,7 @@
       actionPanel.setAttribute('aria-hidden', 'true');
       actionPanel.replaceChildren();
     }
-    var devicePanel = document.createElement('div');
-    devicePanel.className = 'device-settings-panel';
-    devicePanel.dataset.paletteCategory = 'device';
-    devicePanel.innerHTML = '<p class="device-setting-note">実機へ保存できる項目と、ブラウザーで管理する調整値を分けて表示します。</p>';
-    var deviceActions = document.createElement('section');
-    deviceActions.className = 'device-settings-card device-settings-card-wide device-action-palette';
-    deviceActions.innerHTML = '<h4>デバイスアクション</h4><p>マウスボタン、ホイール、CPI、スクロールモードをキーへ割り当てます。音量・再生・ミュートはMEDIAタブから選択します。</p><div class="palette-grid" data-device-actions></div>';
+    var devicePanel = panelFor('device');
     var runtimeDeviceCard = document.createElement('section');
     runtimeDeviceCard.className = 'device-settings-card device-settings-card-wide device-runtime-settings';
     runtimeDeviceCard.innerHTML = '<h4 data-runtime-device-title></h4><p data-runtime-device-note></p>' +
@@ -1251,24 +1108,11 @@
         '<div class="device-runtime-row"><span data-runtime-label="trackpadScale"></span><strong data-runtime-value="trackpadScale"></strong><button type="button" data-device-runtime-control="trackpadScale" data-delta="-0.1" aria-label="Decrease">−</button><button type="button" data-device-runtime-control="trackpadScale" data-delta="0.1" aria-label="Increase">＋</button></div>' +
         '<div class="device-runtime-row"><span data-runtime-label="scrollScalePercent"></span><strong data-runtime-value="scrollScalePercent"></strong><button type="button" data-device-runtime-control="scrollScalePercent" data-delta="-5" aria-label="Decrease">−</button><button type="button" data-device-runtime-control="scrollScalePercent" data-delta="5" aria-label="Increase">＋</button></div>' +
       '</div>';
-    devicePanel.insertBefore(runtimeDeviceCard, devicePanel.firstChild);
-    devicePanel.insertBefore(deviceActions, devicePanel.firstChild);
-    shellDeviceActions.forEach(function (name) { appendActionChip(deviceActions.querySelector('[data-device-actions]'), name, name, 'device-chip'); });
-    palette.appendChild(devicePanel);
+    devicePanel.appendChild(runtimeDeviceCard);
 
     var tabBar = document.createElement('div');
     tabBar.className = 'palette-tabs';
-    var categories = [
-      ['basic', 'BASIC'],
-      ['functions', 'FUNCTIONS'],
-      ['layer', 'LAYER'],
-      ['device', 'DEVICE'],
-      ['media', 'MEDIA'],
-      ['special', 'SPECIAL'],
-      ['ascii', 'ASCII'],
-      ['jis', '日本語/JIS'],
-      ['tap-dance', 'TAP DANCE']
-    ];
+    var categories = catalogGroups.map(function (group) { return [group.id, group.tab]; });
     categories.forEach(function (entry) {
       var tab = document.createElement('button');
       tab.type = 'button';
@@ -1292,7 +1136,7 @@
         // Search must be global.  Keeping the other category panels hidden
         // made searches such as 半角 appear empty while the matching JIS
         // action was present in the DOM.
-        [basicDetail, jisDetail, mediaDetail, functionsDetail, layerDetail, specialDetail, asciiDetail, tapDanceDetail, devicePanel].forEach(function (panel) {
+        panels.forEach(function (panel) {
           panel.style.display = '';
         });
         tabBar.querySelectorAll('[data-palette-tab]').forEach(function (tab) {
@@ -1305,12 +1149,15 @@
         var searchable = (chip.textContent + ' ' + String(chip.title || '')).toLowerCase();
         chip.style.display = !query || searchable.indexOf(query) >= 0 ? '' : 'none';
       });
+      palette.querySelectorAll('.palette-section').forEach(function (section) {
+        section.hidden = !Array.prototype.some.call(section.querySelectorAll('.chip'), function (chip) { return chip.style.display !== 'none'; });
+      });
     });
     tabBar.appendChild(search);
 
     function showPaletteCategory(category) {
       palette.dataset.activeCategory = category;
-      [basicDetail, jisDetail, mediaDetail, functionsDetail, layerDetail, specialDetail, asciiDetail, tapDanceDetail, devicePanel].forEach(function (panel) {
+      panels.forEach(function (panel) {
         panel.style.display = panel.dataset.paletteCategory === category ? '' : 'none';
       });
       tabBar.querySelectorAll('[data-palette-tab]').forEach(function (tab) {

@@ -30,6 +30,8 @@ Die Firmware liegt in [sosho-firmware](https://github.com/robo1129-ops/sosho-fir
 3. Erst bearbeiten, wenn die Tastatur ausgelesen ist.
 4. Speichern drücken und prüfen, dass das Rücklesen übereinstimmt.
 
+Ziehen Sie eine Taste aus der Liste rechts (Basis, F-Tasten, Modifikatoren, Ebenen usw.), um sie direkt zuzuweisen. Ein Klick auf eine Taste der Tastatur öffnet die Detaileinstellungen für Kombinationen und Tippen / Halten.
+
 USB und Bluetooth nicht gleichzeitig verbinden.
 
 ## Firmware schreiben

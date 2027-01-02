@@ -30,6 +30,8 @@ El firmware está en [sosho-firmware](https://github.com/robo1129-ops/sosho-firm
 3. Edite cuando se haya leído el teclado.
 4. Pulse Guardar y compruebe que la lectura coincide.
 
+Arrastre una tecla desde la lista de la derecha (Básicas, Teclas F, Modificadores, Capas, etc.) para asignarla directamente. Haga clic en una tecla del teclado para abrir el editor detallado de combinaciones y toque / mantener.
+
 No conecte USB y Bluetooth a la vez.
 
 ## Escribir el firmware

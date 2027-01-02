@@ -81,7 +81,7 @@ if (!/data-key-popover-tap/.test(indexSource) || !/data-key-popover-hold/.test(i
   throw new Error('tap/hold controls are not separated');
 }
 if (!/tapDanceRequest/.test(rpcSource) || !/behaviorById/.test(rpcSource)) throw new Error('tap dance is not resolved against advertised behavior metadata');
-if (!/data-media-palette/.test(enhancementSource) || !/MEDIA_VOLUME_UP/.test(enhancementSource) || !/MEDIA_MIC_CAPTURE/.test(enhancementSource)) {
+if (!/id: 'media'/.test(fs.readFileSync('key-catalog.js', 'utf8')) || !/MEDIA_VOLUME_UP/.test(fs.readFileSync('key-catalog.js', 'utf8')) || !/MEDIA_MIC_CAPTURE/.test(fs.readFileSync('key-catalog.js', 'utf8'))) {
   throw new Error('media palette actions are not present');
 }
 

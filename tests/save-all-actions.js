@@ -32,6 +32,8 @@ add('Layer-Tap', layer, hid);
 add('Mouse Key Press', [1, 2, 4, 8, 16].map((value, i) => constant('MB' + (i + 1), value)));
 add('Bluetooth', [constant('Clear Selected Profile', 0), constant('Clear All Profiles', 4), constant('Select Profile', 3)]);
 add('Output Selection', [constant('BLE Output', 2), constant('Toggle Outputs', 0)]);
+add('Transparent');
+add('None');
 add('Reset');
 add('Bootloader');
 add('sosho_controls', ['CPI -', 'CPI +', 'Trackpad -', 'Trackpad +', 'Auto Mouse Toggle', 'Scroll -', 'Scroll +'].map(constant).concat([constant('Left Bootloader', 25)]));
@@ -43,8 +45,10 @@ function accepted(binding) {
   return !!binding && binding.param1 >= 0 && binding.param2 >= 0;
 }
 
-const start = html.indexOf('var paletteGroups=');
-const groups = vm.runInNewContext(html.slice(start, html.indexOf('var actions=paletteGroups', start)) + ';paletteGroups');
+const catalogContext = { window: {} };
+vm.runInNewContext(fs.readFileSync('key-catalog.js', 'utf8'), catalogContext);
+const groups = {};
+catalogContext.window.soshoKeyCatalog.groups(11).forEach(group => { groups[group.tab] = [].concat(...group.sections.map(section => section.keys.map(key => key.action))); });
 const japanese = ['LANG1', 'LANG2', 'LANG5', 'INT1', 'INT2', 'INT3', 'INT4', 'INT5'];
 // USB output is disabled in this firmware and "No Output" is not advertised.
 const unsupported = new Set(['USB Output', 'No Output']);
@@ -54,7 +58,7 @@ for (const action of new Set(Object.values(groups).flat().concat(japanese))) {
 }
 assert.deepEqual(failures, []);
 
-const keys = [...new Set(groups.BASIC.concat(groups.ASCII))];
+const keys = [...new Set(groups['基本'].concat(groups['記号']))].filter((key) => key !== 'Transparent' && key !== 'None');
 for (const modifier of ['Ctrl', 'Shift', 'Alt', 'GUI', 'Right Ctrl', 'Right Shift', 'Right Alt', 'Right GUI', 'RCTRL', 'RGUI']) {
   for (const key of keys) assert.ok(accepted(api.resolve(modifier + '+' + key, null)), modifier + '+' + key);
 }

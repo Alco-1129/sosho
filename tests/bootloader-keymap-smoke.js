@@ -22,8 +22,8 @@ assert.match(editor, /ブートローダーは通常キーへ固定せず/);
 
 // Keep the action visible in the enhanced palette; it is now safe to save
 // when the connected firmware advertises the built-in behavior.
-assert.match(enhancements, /\['RESET', 'RESET'\]/);
-assert.match(enhancements, /\['BOOTLOADER', 'BOOTLOADER'\]/);
+assert.match(fs.readFileSync('key-catalog.js', 'utf8'), /'RESET'/);
+assert.match(fs.readFileSync('key-catalog.js', 'utf8'), /'BOOTLOADER'/);
 
 // Bootloader remains available through the connected behavior registry, but
 // no factory key physically enters UF2 mode.  This prevents an accidental
