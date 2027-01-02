@@ -25,11 +25,12 @@ function add(displayName, param1, param2) {
   behaviors[nextId] = { id: nextId, displayName, metadata: param1 ? [{ param1, param2: param2 || [] }] : [] };
   nextId++;
 }
+// The keyboard lists the mouse behavior before Key Press.
+add('Mouse Key Press', [1, 2, 4, 8, 16].map((value, i) => constant('MB' + (i + 1), value)));
 add('Key Press', hid);
 ['Momentary Layer', 'Toggle Layer', 'To Layer', 'Sticky Layer'].forEach((name) => add(name, layer));
 add('Mod-Tap', hid, hid);
 add('Layer-Tap', layer, hid);
-add('Mouse Key Press', [1, 2, 4, 8, 16].map((value, i) => constant('MB' + (i + 1), value)));
 add('Bluetooth', [constant('Clear Selected Profile', 0), constant('Clear All Profiles', 4), constant('Select Profile', 3)]);
 add('Output Selection', [constant('BLE Output', 2), constant('Toggle Outputs', 0)]);
 add('Transparent');
@@ -38,6 +39,7 @@ add('Reset');
 add('Bootloader');
 add('sosho_controls', ['CPI -', 'CPI +', 'Trackpad -', 'Trackpad +', 'Auto Mouse Toggle', 'Scroll -', 'Scroll +'].map(constant).concat([constant('Left Bootloader', 25)]));
 add('sosho_runtime_macro', Array.from({ length: 16 }, (_, i) => constant('Macro ' + i, i)));
+add('sosho_tap_dance', Array.from({ length: 8 }, (_, i) => constant('Tap Dance ' + i, i)));
 add('sosho_wheel', ['Wheel Up', 'Wheel Down', 'Wheel Left', 'Wheel Right'].map(constant));
 api.behaviors(behaviors);
 
@@ -66,10 +68,15 @@ for (const modifier of ['Ctrl', 'Shift', 'Alt', 'GUI', 'Right Ctrl', 'Right Shif
 assert.equal(api.resolve('RGUI+A', null).param1, 0x80070004);
 assert.equal(api.resolve(api.label(0x80070004), null).param1, 0x80070004);
 
-assert.deepEqual({ ...api.holdTap('A', '1') }, { behaviorId: 7, param1: 1, param2: 0x70004 });
+assert.deepEqual({ ...api.holdTap('A', '1') }, { behaviorId: 8, param1: 1, param2: 0x70004 });
 assert.ok(accepted(api.holdTap('A', 'Right GUI')));
 assert.ok(accepted(api.holdTap('Right Alt+A', 'Ctrl+Shift')));
 assert.equal(api.resolve('BT2', null).param2, 2);
 assert.ok(!enhancements.includes("'DF 0'"));
+
+// Plain keys must be key presses, never a mouse button with the same number.
+const keyPress = Object.values(behaviors).find((b) => b.displayName === 'Key Press').id;
+for (const key of ['A', 'E', 'M', 'F13', 'Escape', '1']) assert.equal(api.resolve(key, null).behaviorId, keyPress, key);
+assert.equal(api.resolve('Mouse Middle', null).param1, 4);
 
 console.log('All editor actions convert to valid bindings');

@@ -40,7 +40,7 @@ No conecte USB y Bluetooth a la vez.
 2. En la pestaña Firmware / Conexión, en la escritura desde el navegador, pulse el botón de esa mitad.
 3. Elija la unidad `XIAO-BOOT` y permita la escritura.
 
-Versiones actuales: derecha 2027-01-03, izquierda 2027-01-02. Si falla, descargue el UF2 y cópielo en la unidad.
+Versiones actuales: derecha 2027-01-04, izquierda 2027-01-02. Si falla, descargue el UF2 y cópielo en la unidad.
 
 ## Avisos
 

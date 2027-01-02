@@ -48,6 +48,9 @@
       { id: 'macro', tab: 'マクロ', help: 'マクロの中身は「マクロ」タブで作成して実機に保存します。番号が対応します。', sections: [
         { title: 'マクロを実行', keys: range(0, 15, function (i) { return 'Macro ' + i; }) }
       ] },
+      { id: 'tapdance', tab: 'タップダンス', help: 'タップの回数と長押しで、別々の動作をします。番号をキーに割り当てます。', sections: [
+        { title: 'タップダンスを実行', keys: range(0, 7, function (i) { return 'Tap Dance ' + i; }) }
+      ] },
       { id: 'symbols', tab: '記号', help: 'Shiftを使う記号です。選んだ文字がそのまま入力されます。', sections: [
         { title: 'Shiftを使う記号', keys: list('! @ # $ % ^ & * ( ) _ + { } | : " ~ < > ?') }
       ] },

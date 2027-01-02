@@ -217,3 +217,8 @@ body.kl #keyboard .key { padding: 2px !important; overflow: hidden; }
 
 body.kl .palette-section { margin: 0 0 10px; }
 body.kl .palette-section h5 { margin: 0 0 5px; font-size: 11px; font-weight: 700; color: var(--kl-dim); }
+body.kl .tap-dance-editor { border-top: 1px solid var(--kl-dim); padding-top: 10px; margin-top: 6px; }
+body.kl .tap-dance-editor h5 { margin: 0 0 8px; font-size: 12px; }
+body.kl .tap-dance-editor label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 12px; }
+body.kl .tap-dance-editor label select, body.kl .tap-dance-editor label input { width: 60%; min-width: 0; }
+body.kl .tap-dance-actions { display: flex; gap: 6px; }

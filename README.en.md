@@ -40,7 +40,7 @@ Do not connect USB and Bluetooth at the same time.
 2. In the Firmware / Connection tab, under writing from the browser, press the button for that half.
 3. Pick the `XIAO-BOOT` drive and allow writing.
 
-Current versions: right 2027-01-03, left 2027-01-02. If this fails, download the UF2 and copy it to the drive.
+Current versions: right 2027-01-04, left 2027-01-02. If this fails, download the UF2 and copy it to the drive.
 
 ## Notes
 

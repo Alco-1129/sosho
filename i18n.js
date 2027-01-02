@@ -7,6 +7,28 @@
   var LANGUAGES = ['ja', 'en', 'zh-CN', 'ko', 'th', 'es', 'de'];
   var rows = [
     // key list
+    ['タップダンス', 'Tap dance', '多击', '탭 댄스', 'แท็ปแดนซ์', 'Tap dance', 'Tap Dance'],
+    ['タップの回数と長押しで、別々の動作をします。番号をキーに割り当てます。', 'Different actions for one, two or three taps and hold. Assign the number to a key.', '单击、双击、三击和长按执行不同动作。将编号分配给按键。', '탭 횟수와 길게 누르기에 따라 다른 동작을 합니다. 번호를 키에 할당하세요.', 'ทำงานต่างกันตามจำนวนครั้งที่แตะและการกดค้าง กำหนดหมายเลขให้ปุ่ม', 'Acciones distintas según los toques y la pulsación larga. Asigne el número a una tecla.', 'Je nach Anzahl der Tipps und Halten eine andere Aktion. Die Nummer einer Taste zuweisen.'],
+    ['タップダンスを実行', 'Run a tap dance', '执行多击', '탭 댄스 실행', 'เรียกใช้แท็ปแดนซ์', 'Ejecutar tap dance', 'Tap Dance ausführen'],
+    ['タップダンスの中身', 'Tap dance contents', '多击内容', '탭 댄스 내용', 'เนื้อหาแท็ปแดนซ์', 'Contenido del tap dance', 'Inhalt des Tap Dance'],
+    ['番号', 'Number', '编号', '번호', 'หมายเลข', 'Número', 'Nummer'],
+    ['1回タップ', '1 tap', '单击', '1회 탭', 'แตะ 1 ครั้ง', '1 toque', '1× tippen'],
+    ['2回タップ', '2 taps', '双击', '2회 탭', 'แตะ 2 ครั้ง', '2 toques', '2× tippen'],
+    ['3回タップ', '3 taps', '三击', '3회 탭', 'แตะ 3 ครั้ง', '3 toques', '3× tippen'],
+    ['長押し', 'Hold', '长按', '길게 누르기', 'กดค้าง', 'Mantener', 'Halten'],
+    ['判定時間（ミリ秒）', 'Tapping term (ms)', '判定时间（毫秒）', '판정 시간(밀리초)', 'เวลาตัดสิน (มิลลิวินาที)', 'Tiempo de decisión (ms)', 'Entscheidungszeit (ms)'],
+    ['実機に保存', 'Save to keyboard', '保存到键盘', '키보드에 저장', 'บันทึกลงคีย์บอร์ด', 'Guardar en el teclado', 'Auf Tastatur speichern'],
+    ['削除', 'Delete', '删除', '삭제', 'ลบ', 'Eliminar', 'Löschen'],
+    ['接続すると、実機の内容を読み書きできます。', 'Connect to read and write the keyboard.', '连接后即可读写键盘内容。', '연결하면 키보드 내용을 읽고 쓸 수 있습니다.', 'เชื่อมต่อเพื่ออ่านและเขียนคีย์บอร์ด', 'Conecte para leer y escribir el teclado.', 'Verbinden, um die Tastatur zu lesen und zu schreiben.'],
+    ['読み込み中…', 'Loading…', '读取中…', '읽는 중…', 'กำลังอ่าน…', 'Leyendo…', 'Wird gelesen…'],
+    ['実機の内容を表示しています。', 'Showing what the keyboard holds.', '显示键盘中的内容。', '키보드의 내용을 표시합니다.', 'แสดงข้อมูลในคีย์บอร์ด', 'Mostrando el contenido del teclado.', 'Inhalt der Tastatur wird angezeigt.'],
+    ['この番号は未設定です。', 'This number is empty.', '该编号尚未设置。', '이 번호는 설정되지 않았습니다.', 'หมายเลขนี้ยังไม่ได้ตั้งค่า', 'Este número está vacío.', 'Diese Nummer ist leer.'],
+    ['読み込めません。右側のファームウェアを2027-01-04以降に更新してください。', 'Cannot read. Update the right half to firmware 2027-01-04 or later.', '无法读取。请将右侧固件更新到 2027-01-04 或更新版本。', '읽을 수 없습니다. 오른쪽 펌웨어를 2027-01-04 이상으로 업데이트하세요.', 'อ่านไม่ได้ โปรดอัปเดตเฟิร์มแวร์ด้านขวาเป็น 2027-01-04 ขึ้นไป', 'No se puede leer. Actualice la mitad derecha a 2027-01-04 o posterior.', 'Nicht lesbar. Rechte Hälfte auf Firmware 2027-01-04 oder neuer aktualisieren.'],
+    ['この操作はタップダンスに使えません。', 'This action cannot be used in a tap dance.', '该操作无法用于多击。', '이 동작은 탭 댄스에 사용할 수 없습니다.', 'การทำงานนี้ใช้กับแท็ปแดนซ์ไม่ได้', 'Esta acción no se puede usar en un tap dance.', 'Diese Aktion ist im Tap Dance nicht möglich.'],
+    ['1回タップを選んでください。', 'Choose the action for 1 tap.', '请选择单击动作。', '1회 탭 동작을 선택하세요.', 'เลือกการทำงานของการแตะ 1 ครั้ง', 'Elija la acción de 1 toque.', 'Bitte die Aktion für 1× tippen wählen.'],
+    ['保存しました。キー一覧の Tap Dance をキーに割り当てて、右上の「保存」を押してください。', 'Saved. Assign the Tap Dance from the list to a key, then press Save at the top right.', '已保存。请将列表中的 Tap Dance 分配给按键，然后点击右上角的“保存”。', '저장했습니다. 목록의 Tap Dance를 키에 할당한 뒤 오른쪽 위의 "저장"을 누르세요.', 'บันทึกแล้ว กำหนด Tap Dance จากรายการให้ปุ่ม แล้วกด “บันทึก” มุมขวาบน', 'Guardado. Asigne el Tap Dance de la lista a una tecla y pulse Guardar arriba a la derecha.', 'Gespeichert. Tap Dance aus der Liste einer Taste zuweisen und oben rechts auf Speichern klicken.'],
+    ['保存できませんでした。接続とファームウェアを確認してください。', 'Could not save. Check the connection and firmware.', '保存失败。请检查连接和固件。', '저장하지 못했습니다. 연결과 펌웨어를 확인하세요.', 'บันทึกไม่ได้ ตรวจสอบการเชื่อมต่อและเฟิร์มแวร์', 'No se pudo guardar. Revise la conexión y el firmware.', 'Speichern fehlgeschlagen. Verbindung und Firmware prüfen.'],
+    ['削除できませんでした。', 'Could not delete.', '删除失败。', '삭제하지 못했습니다.', 'ลบไม่ได้', 'No se pudo eliminar.', 'Löschen fehlgeschlagen.'],
     ['マクロの中身は「マクロ」タブで作成して実機に保存します。番号が対応します。', 'Create each macro on the Macros tab and save it to the keyboard. The numbers match.', '宏内容在“宏”页创建并保存到键盘，编号一一对应。', '매크로 내용은 "매크로" 탭에서 만들어 키보드에 저장합니다. 번호가 대응합니다.', 'สร้างเนื้อหามาโครในแท็บ “มาโคร” แล้วบันทึกลงคีย์บอร์ด หมายเลขตรงกัน', 'Cree cada macro en la pestaña Macros y guárdela en el teclado. Los números coinciden.', 'Makros im Reiter „Makros“ erstellen und auf der Tastatur speichern. Die Nummern entsprechen sich.'],
     ['マクロを実行', 'Run a macro', '执行宏', '매크로 실행', 'เรียกใช้มาโคร', 'Ejecutar macro', 'Makro ausführen'],
     ['選択中の位置: {0}', 'Selected position: {0}', '所选位置：{0}', '선택 위치: {0}', 'ตำแหน่งที่เลือก: {0}', 'Posición seleccionada: {0}', 'Ausgewählte Position: {0}'],
@@ -402,6 +424,8 @@
     var found;
     if ((found = /^(?:sosho_runtime_macro\s*·\s*)?Macro\s*(\d+)$/i.exec(text))) return ['Macro ' + found[1], 'マクロ'];
     if (/^sosho_runtime_macro/i.test(text)) return ['Macro 0', 'マクロ'];
+    if ((found = /^(?:sosho_tap_dance\s*·\s*)?Tap Dance\s*(\d+)$/i.exec(text))) return ['Tap Dance ' + found[1], 'タップダンス'];
+    if (/^sosho_tap_dance/i.test(text)) return ['Tap Dance 0', 'タップダンス'];
     if ((found = /^sosho_controls\s*·\s*(.+)$/i.exec(text))) return keyDisplay(found[1]);
     if ((found = /^BT\s*([0-4])$/i.exec(text))) return ['BT ' + found[1], '接続先'];
     if (/^BT[\s_]*(CLR|NEXT|PREV)/i.test(text)) return bluetooth(text.replace(/_/g, ' '));

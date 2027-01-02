@@ -589,6 +589,7 @@
   }
 
   // Lets a test check every listed action against the connected keyboard without writing.
+  global.soshoUsageLabel = function (usage) { return hidUsageLabel(usage); };
   global.soshoResolveBinding = function (label) { return resolveBinding(label, null); };
 
   function setStatus(text) {
@@ -1028,9 +1029,9 @@
       'Wheel Left': /^Wheel\s+Left$/i,
       'Wheel Right': /^Wheel\s+Right$/i
     };
-    var macroMatch = /^Macro\s+(\d+)$/i.exec(customAction);
+    var macroMatch = /^(Macro|Tap Dance)\s+(\d+)$/i.exec(customAction);
     var customMatch = customActionMatchers[customAction] ||
-      (macroMatch ? new RegExp('^Macro\\s+' + macroMatch[1] + '$', 'i') : null);
+      (macroMatch ? new RegExp('^' + macroMatch[1].replace(' ', '\\s+') + '\\s+' + macroMatch[2] + '$', 'i') : null);
     if (customMatch) {
       var customBinding = null;
       Object.keys(behaviorById).some(function (id) {
@@ -1184,6 +1185,15 @@
       return hidName !== '' && wantedNames.indexOf(hidName) >= 0;
     }
     var match = null;
+    // A keyboard or media key is always a Key Press. Other behaviors have
+    // constants with the same numbers (mouse button 3 is 4, the same as "A"),
+    // and the listing order of the behaviors differs between keyboards.
+    if (desiredUsage !== null) {
+      var keyPressId = Object.keys(behaviorById).filter(function (id) {
+        return /^key\s*press$/i.test(String((behaviorById[id] || {}).displayName || '').trim());
+      })[0];
+      if (keyPressId !== undefined) return { behaviorId: Number(behaviorById[keyPressId].id), param1: desiredUsage, param2: 0 };
+    }
     // ZMK Studio exposes the key-press parameter as `hid_usage` rather than
     // as named constants. Reuse the current binding's behavior ID when it
     // already accepts that parameter, then encode the selected key as the
@@ -1199,7 +1209,6 @@
       var detail = behaviorById[id];
       (detail.metadata || []).some(function (set) {
         return (set.param1 || []).some(function (value) {
-          if (value.type === 'constant' && desiredConsumerUsage === null && desiredUsage !== null && (desiredUsage >>> 24) === 0 && Number(value.constant) === (desiredUsage & 0xffff)) { match = { behaviorId: detail.id, param1: value.constant, param2: 0 }; return true; }
           if (value.type === 'constant' && isWantedConstant(value)) { match = { behaviorId: detail.id, param1: value.constant, param2: 0 }; return true; }
           if (value.type === 'hid_usage' && desiredUsage !== null) { match = { behaviorId: detail.id, param1: desiredUsage, param2: 0 }; return true; }
           return false;
