@@ -37,6 +37,7 @@ add('None');
 add('Reset');
 add('Bootloader');
 add('sosho_controls', ['CPI -', 'CPI +', 'Trackpad -', 'Trackpad +', 'Auto Mouse Toggle', 'Scroll -', 'Scroll +'].map(constant).concat([constant('Left Bootloader', 25)]));
+add('sosho_runtime_macro', Array.from({ length: 16 }, (_, i) => constant('Macro ' + i, i)));
 add('sosho_wheel', ['Wheel Up', 'Wheel Down', 'Wheel Left', 'Wheel Right'].map(constant));
 api.behaviors(behaviors);
 

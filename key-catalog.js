@@ -45,6 +45,9 @@
         { title: '右側', keys: [['右 Ctrl', 'Right Ctrl'], ['右 Shift', 'Right Shift'], ['右 Alt', 'Right Alt'], ['右 Win', 'Right GUI']] }
       ] },
       { id: 'layer', tab: 'レイヤー', help: 'レイヤーを切り替えるキーです。番号は上のLayerと同じです。', sections: layerSections(layerCount) },
+      { id: 'macro', tab: 'マクロ', help: 'マクロの中身は「マクロ」タブで作成して実機に保存します。番号が対応します。', sections: [
+        { title: 'マクロを実行', keys: range(0, 15, function (i) { return 'Macro ' + i; }) }
+      ] },
       { id: 'symbols', tab: '記号', help: 'Shiftを使う記号です。選んだ文字がそのまま入力されます。', sections: [
         { title: 'Shiftを使う記号', keys: list('! @ # $ % ^ & * ( ) _ + { } | : " ~ < > ?') }
       ] },

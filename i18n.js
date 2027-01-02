@@ -7,6 +7,8 @@
   var LANGUAGES = ['ja', 'en', 'zh-CN', 'ko', 'th', 'es', 'de'];
   var rows = [
     // key list
+    ['マクロの中身は「マクロ」タブで作成して実機に保存します。番号が対応します。', 'Create each macro on the Macros tab and save it to the keyboard. The numbers match.', '宏内容在“宏”页创建并保存到键盘，编号一一对应。', '매크로 내용은 "매크로" 탭에서 만들어 키보드에 저장합니다. 번호가 대응합니다.', 'สร้างเนื้อหามาโครในแท็บ “มาโคร” แล้วบันทึกลงคีย์บอร์ด หมายเลขตรงกัน', 'Cree cada macro en la pestaña Macros y guárdela en el teclado. Los números coinciden.', 'Makros im Reiter „Makros“ erstellen und auf der Tastatur speichern. Die Nummern entsprechen sich.'],
+    ['マクロを実行', 'Run a macro', '执行宏', '매크로 실행', 'เรียกใช้มาโคร', 'Ejecutar macro', 'Makro ausführen'],
     ['選択中の位置: {0}', 'Selected position: {0}', '所选位置：{0}', '선택 위치: {0}', 'ตำแหน่งที่เลือก: {0}', 'Posición seleccionada: {0}', 'Ausgewählte Position: {0}'],
     ['レイヤー', 'Layers', '层', '레이어', 'เลเยอร์', 'Capas', 'Ebenen'],
     ['基本', 'Basic', '基本', '기본', 'พื้นฐาน', 'Básicas', 'Basis'],
