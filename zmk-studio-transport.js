@@ -544,6 +544,7 @@
     return this.getKeymap();
   };
 
+  var RPC_MAX_WAIT_MS = 90000;
   function FramedTransport(options) {
     options = options || {};
     this.onFrame = typeof options.onFrame === 'function' ? options.onFrame : function () {};
@@ -556,6 +557,7 @@
   FramedTransport.prototype._setDevice = function (text) { try { this.onDevice(text || '—'); } catch (error) {} };
   FramedTransport.prototype._setLog = function (text) { try { this.onLog(String(text || '')); } catch (error) {} };
   FramedTransport.prototype._consume = function (bytes) {
+    if (bytes.length) this._lastRxAt = Date.now();
     for (var i = 0; i < bytes.length; i++) {
       var byte = bytes[i];
       if (!this._inFrame) { if (byte === SOF) { this._inFrame = true; this._escaped = false; this._frameBytes = []; } continue; }
@@ -571,7 +573,15 @@
     return new Promise(function (resolve, reject) {
       if (self._frameQueue.length) { resolve(self._frameQueue.shift()); return; }
       var entry = { resolve: resolve, reject: reject };
-      var timer = setTimeout(function () { self._pending = self._pending.filter(function (item) { return item !== entry; }); reject(new Error('Timed out waiting for framed response')); }, timeoutMs || 3000);
+      var limit = timeoutMs || 3000, startedAt = Date.now(), timer = null;
+      /* A long response (the keymap over BLE) can outlast the limit while it is
+       * still arriving: time out on silence, with a hard cap. */
+      var expire = function () {
+        var quiet = Date.now() - (self._lastRxAt || 0);
+        if (self._inFrame && quiet < limit && Date.now() - startedAt < RPC_MAX_WAIT_MS) { timer = setTimeout(expire, limit - quiet); return; }
+        self._pending = self._pending.filter(function (item) { return item !== entry; }); reject(new Error('Timed out waiting for framed response'));
+      };
+      timer = setTimeout(expire, limit);
       entry.resolve = function (frame) { clearTimeout(timer); resolve(frame); };
       self._pending.push(entry);
     });

@@ -38,7 +38,7 @@ USB und Bluetooth nicht gleichzeitig verbinden.
 2. Im Reiter Firmware / Verbindung beim Schreiben aus dem Browser die Taste für diese Hälfte drücken.
 3. Laufwerk `XIAO-BOOT` wählen und Schreiben erlauben.
 
-Aktuelle Versionen: rechts 2027-01-01, links 2027-01-02. Schlägt es fehl, die UF2 herunterladen und auf das Laufwerk kopieren.
+Aktuelle Versionen: rechts 2027-01-03, links 2027-01-02. Schlägt es fehl, die UF2 herunterladen und auf das Laufwerk kopieren.
 
 ## Hinweise
 

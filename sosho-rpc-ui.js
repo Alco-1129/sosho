@@ -277,6 +277,8 @@
         ? String(code === 0x27 ? 0 : code - 0x1d)
         : code >= 0x3a && code <= 0x45
           ? 'F' + String(code - 0x39)
+          : code >= 0x68 && code <= 0x73
+          ? 'F' + String(code - 0x68 + 13)
           : (names[code] || 'HID 0x' + code.toString(16).toUpperCase());
     var japanese = (layout || currentLayout()) === 'Japanese';
     if (code === 0x35 && modifierMask === 0 && japanese) return '半角/全角';
@@ -457,7 +459,8 @@
     if (code === undefined && /^[A-Z]$/.test(normalized)) code = 0x04 + normalized.charCodeAt(0) - 65;
     if (code === undefined && /^[0-9]$/.test(normalized)) code = normalized === '0' ? 0x27 : 0x1d + Number(normalized);
     var functionKey = /^F([1-9]|1[0-9]|2[0-4])$/.exec(normalized);
-    if (code === undefined && functionKey) code = 0x39 + Number(functionKey[1]);
+    // F1-F12 start at 0x3A; F13-F24 are a separate block starting at 0x68.
+    if (code === undefined && functionKey) code = Number(functionKey[1]) <= 12 ? 0x39 + Number(functionKey[1]) : 0x68 + Number(functionKey[1]) - 13;
     return code === undefined ? null : (((modified.valid ? modified.mask : 0) << 24) | (0x07 << 16) | code) >>> 0;
   }
 
@@ -806,6 +809,15 @@
       });
       if (tapDanceMatch) return tapDanceMatch;
       return null;
+    }
+    // Transparent and None carry no parameter: take the id from the keyboard.
+    var passive = /^(transparent|none)$/i.exec(String(label || '').trim());
+    if (passive) {
+      var passiveId = Object.keys(behaviorById).filter(function (id) {
+        var detail = behaviorById[id] || {};
+        return friendlyBehaviorName(detail.displayName || detail.name).toLowerCase() === passive[1].toLowerCase();
+      })[0];
+      if (passiveId !== undefined) return { behaviorId: Number(passiveId), param1: 0, param2: 0 };
     }
     // The palette uses descriptive Japanese labels for the reserved scroll
     // layer. Resolve them to the same official layer behaviors as MO(4) and

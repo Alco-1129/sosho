@@ -19,7 +19,8 @@ if (!diagnostics) throw new Error('keycode diagnostics hook was not installed');
 const baseCases = [];
 for (let code = 0x04; code <= 0x1d; code++) baseCases.push([String.fromCharCode(65 + code - 0x04), code]);
 for (let digit = 0; digit <= 9; digit++) baseCases.push([String(digit), digit === 0 ? 0x27 : 0x1d + digit]);
-for (let f = 1; f <= 24; f++) baseCases.push([`F${f}`, 0x39 + f]);
+for (let f = 1; f <= 12; f++) baseCases.push([`F${f}`, 0x39 + f]);
+for (let f = 13; f <= 24; f++) baseCases.push([`F${f}`, 0x68 + f - 13]);
 for (const [label, code] of [
   ['Enter', 0x28], ['Backspace', 0x2a], ['Tab', 0x2b], ['Escape', 0x29], ['Space', 0x2c],
   ['Insert', 0x49], ['Delete', 0x4c], ['Home', 0x4a], ['End', 0x4d], ['Page Up', 0x4b], ['Page Down', 0x4e],
@@ -85,3 +86,10 @@ if (!/data-media-palette/.test(enhancementSource) || !/MEDIA_VOLUME_UP/.test(enh
 }
 
 console.log('All keycode, punctuation, modifier, hold-tap, tap-dance and drag paths round-trip');
+
+// F13-F24 live at 0x68-0x73 (0x46 is Print Screen), and Transparent / None are savable.
+for (let f = 13; f <= 24; f++) {
+  if (!/0x68/.test(rpcSource) || diagnostics.keyboardUsage(`F${f}`) % 0x10000 !== 0x68 + f - 13) throw new Error(`F${f} resolved to the wrong HID usage`);
+}
+if (!rpcSource.includes('/^(transparent|none)$/i')) throw new Error('Transparent / None cannot be saved');
+console.log('function keys and passive behaviors ok');

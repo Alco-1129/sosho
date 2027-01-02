@@ -99,7 +99,7 @@
   });
   for (var letter = 0; letter < 26; letter++) keyIds[String.fromCharCode(65 + letter)] = 0x04 + letter;
   for (var digit = 0; digit < 10; digit++) keyIds[String(digit)] = digit === 0 ? 0x27 : 0x1d + digit;
-  for (var f = 1; f <= 15; f++) keyIds['F' + f] = 0x3a + f - 1;
+  for (var f = 1; f <= 24; f++) keyIds['F' + f] = f <= 12 ? 0x3a + f - 1 : 0x68 + f - 13;
   keyIds.CTRL = keyIds.LCTRL; keyIds.SHIFT = keyIds.LSHFT; keyIds.ALT = keyIds.LALT; keyIds.GUI = keyIds.LGUI;
 
   var macroModifierBits = { LCTRL: 0x01, LSHFT: 0x02, LALT: 0x04, LGUI: 0x08, RCTRL: 0x10, RSHFT: 0x20, RALT: 0x40, RGUI: 0x80 };

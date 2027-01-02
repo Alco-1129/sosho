@@ -1,7 +1,7 @@
 {
-  "version": "2027-01-02",
+  "version": "2027-01-03",
   "sides": {
-    "right": { "file": "sosho-right-trackball-20270101.uf2", "sha256": "844a873a55c82f4deb19508af45c5af2957d8090ff771da2088efe5f4fb60006" },
+    "right": { "file": "sosho-right-trackball-20270103.uf2", "sha256": "5fbecb520a8ab7be5bcda9153ec5768d808a30d91e5feaebabbfc6d4fe29161c" },
     "left": { "file": "sosho-left-trackpad-20270102.uf2", "sha256": "bc19937b918289e264a8fd795fd6cdcd20d6ed1a17b0dbc17ce1c98c5d66f4a2" }
   }
 }
